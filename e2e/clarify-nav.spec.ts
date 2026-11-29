@@ -6,9 +6,9 @@ const MOBILE = { width: 390, height: 844 };
 
 /** El orden de la casa: del proyecto más reciente al más antiguo. */
 const PANELS = [
+  { title: "Tessera — Dashboards para Node-RED", year: "2026" },
   { title: "LGB — Logix Gateway Bridge", year: "2026" },
   { title: "NRCC — Node-RED 5 Control Center", year: "2026" },
-  { title: "ESP32-IIoT-Kit", year: "2025" },
   { title: "MCM — Mosquitto Control Manager", year: "2025" },
 ];
 

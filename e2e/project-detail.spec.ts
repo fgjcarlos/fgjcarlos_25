@@ -17,7 +17,7 @@ const PROJECTS = [
   { slug: "mcm", hasCli: true },
   { slug: "lgb", hasCli: true },
   { slug: "nrcc", hasCli: true },
-  { slug: "esp32-iiot-kit", hasCli: false },
+  { slug: "tessera", hasCli: false },
 ] as const;
 
 const MOBILE = { width: 390, height: 844 };

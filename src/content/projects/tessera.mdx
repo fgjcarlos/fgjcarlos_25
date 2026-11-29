@@ -1,0 +1,56 @@
+---
+title: "Tessera — Dashboards para Node-RED"
+description: "Palette de dashboards para Node-RED: trece widgets, siete layouts de página y un builder visual que escribe nodos nativos del editor."
+publishDate: "2026-11-29"
+tags: ["Svelte", "Node-RED", "HMI", "IoT", "TypeScript"]
+image: ./tessera-cover.png
+github: "https://github.com/fgjcarlos/tessera"
+demo: "https://fgjcarlos.github.io/tessera/"
+status: "alpha"
+featured: true
+draft: false
+---
+
+## El problema
+
+Node-RED resuelve bien la lógica y la integración: flows, conectores para casi cualquier protocolo y un editor donde todo se mueve rápido. La capa débil es la interfaz que se planta delante del operador de planta. Los dashboards al uso arrastran una estética de formulario web, con widgets que no encajan en pantallas industriales y un estado que vive en cada navegador. El resultado conocido: un HMI decente acaba siendo CSS escrito a mano, plantillas y layouts propios que se rompen con cada pantalla nueva.
+
+Tessera ataca justo esa capa: una palette de dashboards para Node-RED pensada para pantallas de planta y para construirse sin escribir el frontend.
+
+## Qué hace
+
+**Builder visual en el editor** — En la sidebar del editor de Node-RED, «Edit layout» abre el dashboard en vivo. Se arrastran widgets o plantillas de página completas, se colocan, se ajustan sus propiedades en el inspector y se pulsa Apply. Los widgets nuevos aterrizan en un flow «Tessera UI», con un grupo por página, y cada cambio es una edición normal de Node-RED: deshacible como cualquier otra.
+
+**Siete layouts de página** — Regiones redimensionables, ajuste a pantalla para HMIs y navegación por barra superior, sidebar o modo kiosco.
+
+**Trece widgets** — stat, text, status, progress, gauge, chart, table, button, switch, slider, dropdown, input y notification, que cubre tanto toasts como diálogos de confirmación.
+
+**Un único contrato de mensaje** — `msg.payload` fija el valor y `msg.ui` cambia cualquier propiedad en tiempo de ejecución, de la misma forma en todos los widgets.
+
+**Estado en el servidor** — Un navegador nuevo ve los valores actuales y el histórico de los charts desde el primer instante.
+
+**Ligero y rápido** — Unos 60 KB gzip sobre Svelte 5. Los charts y el builder visual solo se cargan cuando hacen falta, y los más de 2.400 iconos Lucide se sirven bajo demanda.
+
+**Preparado para agentes de IA** — El sitio de documentación expone `llms-full.txt` y `catalog.json` con tipos de nodo, claves de configuración, valores por defecto, layouts y plantillas, y un dashboard en ejecución sirve el catálogo de su versión instalada en `/tessera/catalog.json`.
+
+## Stack
+
+| Capa          | Tecnología                              |
+| ------------- | --------------------------------------- |
+| Runtime       | Node-RED 4.0 o superior                 |
+| UI            | Svelte 5, ~60 KB gzip                   |
+| Widgets       | Trece nodos publicados como paquete npm |
+| Iconos        | Lucide, 2.400+ bajo demanda             |
+| Builder       | Sidebar del editor, nodos nativos       |
+| Documentación | Sitio estático con guía por componente  |
+| Licencia      | Apache-2.0                              |
+
+La lógica y la integración siguen en Node-RED; Tessera añade solo la capa de interfaz, con nodos nativos y estado en el servidor.
+
+## Instalación
+
+Desde el directorio de usuario de Node-RED, normalmente `~/.node-red`, instala la palette con `npm install @fgjcarlos/node-red-tessera`, o búscala en Manage palette. Hay un flow de demostración en Import → Examples y el dashboard se sirve en `/tessera`.
+
+## Estado actual
+
+Alpha (v0.x) en desarrollo temprano, con breaking changes esperados antes de la 1.0. Sin SLA ni auditoría de seguridad externa. El README está disponible en inglés, español y portugués.
