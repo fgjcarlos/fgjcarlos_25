@@ -68,24 +68,22 @@ if (demo) projectJsonLd.workExample = demo;
       href={`/#proyecto-${project.id}`}
       class="inline-flex items-center gap-1 text-sm text-base-content/70 hover:text-primary transition-colors duration-200 mb-8 group"
     >
-      <span class="group-hover:-translate-x-1 transition-transform duration-200"
-        >←</span
-      >
+      <span class="group-hover:-translate-x-1 transition-transform duration-200">
+        ←
+      </span>
       Proyectos
     </a>
 
     <!-- Header -->
     <header class="mb-8">
       <div class="flex flex-wrap items-center gap-3 mb-3">
-        {
-          status && (
-            <span
-              class={`badge badge-outline text-xs uppercase tracking-widest ${statusColors[status] ?? ""}`}
-            >
-              {status}
-            </span>
-          )
-        }
+        {status && (
+          <span
+            class={`badge badge-outline text-xs uppercase tracking-widest ${statusColors[status] ?? ""}`}
+          >
+            {status}
+          </span>
+        )}
         <time
           class="text-xs text-base-content/60"
           datetime={publishDate.toISOString()}
@@ -94,50 +92,46 @@ if (demo) projectJsonLd.workExample = demo;
         </time>
       </div>
 
-      <h1
-        class="font-display text-3xl md:text-4xl font-bold tracking-tight mb-3"
-      >
+      <h1 class="font-display text-3xl md:text-4xl font-bold tracking-tight mb-3">
         {title}
       </h1>
       <p class="text-base text-base-content/70 mb-5">{description}</p>
 
       <div class="flex flex-wrap gap-2 mb-5">
-        {tags.map((t) => <span class="badge badge-outline text-xs">{t}</span>)}
+        {tags.map((t) => (
+          <span class="badge badge-outline text-xs">{t}</span>
+        ))}
       </div>
 
       <div class="flex gap-3">
-        {
-          github && (
-            <a
-              href={github}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-sm btn-ghost border border-base-300 hover:border-primary transition-colors duration-200"
-            >
-              Repositorio
-            </a>
-          )
-        }
+        {github && (
+          <a
+            href={github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-sm btn-ghost border border-base-300 hover:border-primary transition-colors duration-200"
+          >
+            Repositorio
+          </a>
+        )}
       </div>
     </header>
 
     <!-- Cover image -->
-    {
-      image && (
-        <div
-          data-project-cover
-          class="aspect-video rounded-box overflow-hidden border border-base-200 mb-10 shadow-sm bg-base-200"
-        >
-          <Image
-            src={image}
-            alt={`Captura de ${title}`}
-            class="w-full h-full object-cover"
-            loading="eager"
-            decoding="async"
-          />
-        </div>
-      )
-    }
+    {image && (
+      <div
+        data-project-cover
+        class="aspect-video rounded-box overflow-hidden border border-base-200 mb-10 shadow-sm bg-base-200"
+      >
+        <Image
+          src={image}
+          alt={`Captura de ${title}`}
+          class="w-full h-full object-cover"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+    )}
 
     <!-- MDX body -->
     <div

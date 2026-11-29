@@ -71,29 +71,25 @@ const otherLinks = contactLinks.filter(
     <p class="cine-sub" data-fx-reveal style="--reveal-delay: 260ms">
       Software que conecta <b>la máquina con el navegador</b>: control
       industrial, IoT, datos en tiempo real y Docker en entornos de campo.
-      {
-        published > 0
-          ? `${published} proyectos, un scroll.`
-          : "Todavía no hay proyectos publicados."
-      }
+      {published > 0
+        ? `${published} proyectos, un scroll.`
+        : "Todavía no hay proyectos publicados."}
     </p>
     <div class="cine-actions" data-fx-reveal style="--reveal-delay: 340ms">
-      {
-        published > 0 && (
-          <a class="cine-action cine-action-primary" href="#proyectos">
-            ver los {published} proyectos <span aria-hidden="true">↓</span>
-          </a>
-        )
-      }
-      {
-        email && (
-          <a class="cine-action cine-action-mail" href={`mailto:${email}`}>
-            {email}
-          </a>
-        )
-      }
+      {published > 0 && (
+        <a class="cine-action cine-action-primary" href="#proyectos">
+          ver los {published} proyectos <span aria-hidden="true">↓</span>
+        </a>
+      )}
+      {email && (
+        <a class="cine-action cine-action-mail" href={`mailto:${email}`}>
+          {email}
+        </a>
+      )}
     </div>
-    <p class="cine-hint" aria-hidden="true"><i></i> scroll</p>
+    <p class="cine-hint" aria-hidden="true">
+      <i></i> scroll
+    </p>
   </section>
 
   <!-- Panel "Sobre mí": el posicionamiento (la bio de `profile.json`) y las
@@ -108,121 +104,111 @@ const otherLinks = contactLinks.filter(
       Sobre mí
     </h2>
     <p class="cine-about-text" data-fx-reveal style="--reveal-delay: 80ms">
-      {
-        positioning.map((segment) =>
-          segment.emphasis ? <strong>{segment.text}</strong> : segment.text,
-        )
-      }
+      {positioning.map((segment) =>
+        segment.emphasis ? <strong>{segment.text}</strong> : segment.text,
+      )}
     </p>
     <ul class="cine-areas" data-fx-reveal style="--reveal-delay: 160ms">
-      {
-        focusAreas.map((area) => (
-          <li class="cine-area">
-            <h3 class="cine-area-title">{area.title}</h3>
-            <p class="cine-area-desc">{area.description}</p>
-          </li>
-        ))
-      }
+      {focusAreas.map((area) => (
+        <li class="cine-area">
+          <h3 class="cine-area-title">{area.title}</h3>
+          <p class="cine-area-desc">{area.description}</p>
+        </li>
+      ))}
     </ul>
   </section>
 
   <section id="proyectos" aria-label="Proyectos">
-    {
-      visible.map((p, i) => {
-        const shot = shotsBySlug[p.id];
-        return (
-          <article
-            class="cine-panel cine-project"
-            id={`proyecto-${p.id}`}
-            aria-labelledby={`titulo-${p.id}`}
-            data-fx-panel
-          >
-            <div class="cine-copy">
-              <div class="cine-head" data-fx-reveal>
-                <span
-                  class="cine-number cine-disp"
-                  data-num={String(i + 1).padStart(2, "0")}
-                  aria-hidden="true"
-                />
-                {p.data.status && (
-                  <span class="cine-status">
-                    <span>{p.data.status}</span>
-                  </span>
-                )}
-                <time
-                  class="cine-year"
-                  datetime={p.data.publishDate.toISOString()}
-                >
-                  {p.data.publishDate.getFullYear()}
-                </time>
-              </div>
-              <h2
-                class="cine-h2 cine-disp"
-                id={`titulo-${p.id}`}
-                data-fx-reveal
-                style="--reveal-delay: 80ms"
+    {visible.map((p, i) => {
+      const shot = shotsBySlug[p.id];
+      return (
+        <article
+          class="cine-panel cine-project"
+          id={`proyecto-${p.id}`}
+          aria-labelledby={`titulo-${p.id}`}
+          data-fx-panel
+        >
+          <div class="cine-copy">
+            <div class="cine-head" data-fx-reveal>
+              <span
+                class="cine-number cine-disp"
+                data-num={String(i + 1).padStart(2, "0")}
+                aria-hidden="true"
+              />
+              {p.data.status && (
+                <span class="cine-status">
+                  <span>{p.data.status}</span>
+                </span>
+              )}
+              <time
+                class="cine-year"
+                datetime={p.data.publishDate.toISOString()}
               >
-                {/* Los tokens con guion ("Node-RED") no se parten por dentro. */}
-                {p.data.title
-                  .split(/(\s+)/)
-                  .map((part) =>
-                    part.includes("-") ? (
-                      <span class="cine-nb">{part}</span>
-                    ) : (
-                      part
-                    ),
-                  )}
-              </h2>
-              <p class="cine-desc" data-fx-reveal style="--reveal-delay: 160ms">
-                {p.data.description}
-              </p>
-              <div
-                class="cine-tags"
-                data-fx-reveal
-                style="--reveal-delay: 240ms"
-              >
-                {p.data.tags.map((tag) => (
-                  <span>{tag}</span>
-                ))}
-              </div>
-              <div
-                class="cine-links"
-                data-fx-reveal
-                style="--reveal-delay: 320ms"
-              >
-                <a class="cine-caso" href={`/projects/${p.id}`}>
-                  ver caso completo <span aria-hidden="true">→</span>
-                </a>
-                {p.data.github && (
-                  <a
-                    href={p.data.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    código <span aria-hidden="true">↗</span>
-                  </a>
-                )}
-              </div>
+                {p.data.publishDate.getFullYear()}
+              </time>
             </div>
-            {shot && (
-              <figure
-                class="cine-shot"
-                data-fx-reveal
-                style="--reveal-delay: 200ms"
-              >
-                <Image
-                  src={shot}
-                  alt={`Captura de la interfaz de ${p.data.title}`}
-                  widths={[320, 480, 640, 1000]}
-                  sizes="(min-width: 768px) 40vw, 92vw"
-                  loading={i === 0 ? "eager" : "lazy"}
-                />
-              </figure>
-            )}
-          </article>
-        );
-      })
-    }
+            <h2
+              class="cine-h2 cine-disp"
+              id={`titulo-${p.id}`}
+              data-fx-reveal
+              style="--reveal-delay: 80ms"
+            >
+              {/* Los tokens con guion ("Node-RED") no se parten por dentro. */}
+              {p.data.title
+                .split(/(\s+)/)
+                .map((part) =>
+                  part.includes("-") ? (
+                    <span class="cine-nb">{part}</span>
+                  ) : (
+                    part
+                  ),
+                )}
+            </h2>
+            <p class="cine-desc" data-fx-reveal style="--reveal-delay: 160ms">
+              {p.data.description}
+            </p>
+            <div class="cine-tags" data-fx-reveal style="--reveal-delay: 240ms">
+              {p.data.tags.map((tag) => (
+                <span>{tag}</span>
+              ))}
+            </div>
+            <div
+              class="cine-links"
+              data-fx-reveal
+              style="--reveal-delay: 320ms"
+            >
+              <a class="cine-caso" href={`/projects/${p.id}`}>
+                ver caso completo <span aria-hidden="true">→</span>
+              </a>
+              {p.data.github && (
+                <a
+                  href={p.data.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  código <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
+          </div>
+          {shot && (
+            <figure
+              class="cine-shot"
+              data-fx-reveal
+              style="--reveal-delay: 200ms"
+            >
+              <Image
+                src={shot}
+                alt={`Captura de la interfaz de ${p.data.title}`}
+                widths={[320, 480, 640, 1000]}
+                sizes="(min-width: 768px) 40vw, 92vw"
+                loading={i === 0 ? "eager" : "lazy"}
+              />
+            </figure>
+          )}
+        </article>
+      );
+    })}
   </section>
 
   <!-- Último panel del stack: el contacto cierra el recorrido. -->
@@ -232,7 +218,9 @@ const otherLinks = contactLinks.filter(
     aria-labelledby="titulo-contacto"
     data-fx-panel
   >
-    <h2 id="titulo-contacto" class="sr-only">Contacto</h2>
+    <h2 id="titulo-contacto" class="sr-only">
+      Contacto
+    </h2>
     <p class="cine-contact-lead" data-fx-reveal>
       Escríbeme por email o por mis redes.
     </p>
@@ -245,16 +233,14 @@ const otherLinks = contactLinks.filter(
       {email}
     </a>
     <ul class="cine-contact-links" data-fx-reveal style="--reveal-delay: 160ms">
-      {
-        otherLinks.map((link) => (
-          <li>
-            <a href={link.src} target="_blank" rel="noopener noreferrer">
-              <Icon name={link.icon} class="size-4" />
-              <span>{link.title}</span>
-            </a>
-          </li>
-        ))
-      }
+      {otherLinks.map((link) => (
+        <li>
+          <a href={link.src} target="_blank" rel="noopener noreferrer">
+            <Icon name={link.icon} class="size-4" />
+            <span>{link.title}</span>
+          </a>
+        </li>
+      ))}
     </ul>
   </section>
 </div>
