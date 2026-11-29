@@ -5,12 +5,12 @@ const HOME = "/";
 const PROFILE_NAME = "Carlos Fontán";
 const PROJECTS = [
   {
-    title: "ESP32-IIoT-Kit",
+    title: "Tessera — Dashboards para Node-RED",
     status: "alpha",
     description:
-      "Plataforma educativa de monitorización industrial con ESP32: nodos por ESP-NOW, gateway autónomo con dashboard embebido y MQTT/Sparkplug B opcionales.",
-    repo: "https://github.com/fgjcarlos/ESP32-IIoT-Kit",
-    demo: "https://fgjcarlos.github.io/ESP32-IIoT-Kit/",
+      "Palette de dashboards para Node-RED: trece widgets, siete layouts de página y un builder visual que escribe nodos nativos del editor.",
+    repo: "https://github.com/fgjcarlos/tessera",
+    demo: "https://fgjcarlos.github.io/tessera/",
   },
   {
     title: "LGB — Logix Gateway Bridge",
