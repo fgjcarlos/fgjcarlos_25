@@ -378,6 +378,29 @@ test.describe("Project detail: inline code chip", () => {
   }
 });
 
+test.describe("Project detail: table scroll container", () => {
+  test.use({ viewport: MOBILE });
+
+  for (const { slug } of PROJECTS) {
+    test(`wraps the Stack table of /projects/${slug} in a scroll container`, async ({
+      page,
+    }) => {
+      await openProject(page, slug);
+
+      const table = page.locator("main table").first();
+      await expect(table).toBeVisible();
+
+      // rehypeTableScroll (astro.config.mjs) is the only thing that wraps the
+      // table; the container is what actually scrolls the table on mobile.
+      const scroll = table.locator(
+        "xpath=ancestor::div[contains(@class,'prose-table-scroll')][1]",
+      );
+      await expect(scroll).toBeVisible();
+      await expect(scroll).toHaveCSS("overflow-x", "auto");
+    });
+  }
+});
+
 test.describe("Project detail: narrow viewport", () => {
   test.use({ viewport: MOBILE });
 
