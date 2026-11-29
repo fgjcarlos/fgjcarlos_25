@@ -13,3 +13,7 @@ onlyBuiltDependencies:
 # (Missing field `tsconfigPaths`). 8.2.2 is the version that passed CI in PR #80.
 overrides:
   vite: 8.2.2
+  # astro check carga @napi-rs/wasm-runtime, cuyos peers aceptan emnapi 1.x o
+  # 2.0.0-beta; pnpm mezclaba core 1.11.3 con runtime 2.0.0-beta.2 y astro2tsx
+  # moría en bridge.setLastError. Un solo emnapi, el estable.
+  '@emnapi/runtime': 1.11.3

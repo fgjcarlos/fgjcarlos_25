@@ -4,6 +4,7 @@ import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 
 import mdx from "@astrojs/mdx";
+import { unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
 import remarkGfm from "remark-gfm";
@@ -71,12 +72,20 @@ export default defineConfig({
     plugins: [tailwindPlugin],
   },
 
-  integrations: [
-    mdx({
+  // Astro 7 renders MDX through `satteri` by default, which runs no
+  // remark/rehype plugins. The unified processor is what applies them to both
+  // `.md` and `.mdx`, and the mdx integration inherits it.
+  markdown: {
+    processor: unified({
       // GFM gives the MDX body the tables authored in the project files.
       remarkPlugins: [remarkGfm],
       // Tables get their own scroll container on narrow viewports.
       rehypePlugins: [rehypeTableScroll],
+    }),
+  },
+
+  integrations: [
+    mdx({
       // The shiki theme paints the block with a dark surface and an inline
       // style that no stylesheet can beat; the article owns the code surface.
       syntaxHighlight: false,
