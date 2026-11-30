@@ -25,8 +25,8 @@ importers:
         specifier: ^5.2.7
         version: 5.2.7
       '@iconify-json/arcticons':
-        specifier: ^1.2.29
-        version: 1.2.59
+        specifier: ^1.2.62
+        version: 1.2.62
       '@tailwindcss/typography':
         specifier: ^0.5.20
         version: 0.5.20(tailwindcss@4.3.5)
@@ -438,8 +438,8 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@iconify-json/arcticons@1.2.59':
-    resolution: {integrity: sha512-QeOEcLpa3R/0NthTOE9aIOE8Hb/qDj2vQMYTvQN8YnzJWo0ze9SUT/GA99PYpQhq/CcPy2U2qfUBpXcvR+AiYQ==}
+  '@iconify-json/arcticons@1.2.62':
+    resolution: {integrity: sha512-RdjmvMOMGOn54/7otKkuGdd8Dtg988fZQT+g71ViYPsDSUzNjOw+n+ZRd+McRm2J52fiAN5nkE83ogsr/LEmRQ==}
 
   '@iconify/tools@5.0.14':
     resolution: {integrity: sha512-wJ4ZE3/HZh2iBqLwG+8FOMHe7CMJAJqwSXZSpPwMdj1gZM3Z4t2hbQMVw4Vm45oQ985qn0g89PUIcDEdKTheBA==}
@@ -3223,7 +3223,7 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@iconify-json/arcticons@1.2.59':
+  '@iconify-json/arcticons@1.2.62':
     dependencies:
       '@iconify/types': 2.0.0
 
