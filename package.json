@@ -22,7 +22,7 @@
     "@iconify-json/arcticons": "^1.2.29",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
-    "@vercel/speed-insights": "^2.0.0",
+    "@vercel/speed-insights": "^2.1.1",
     "astro": "^7.4.13",
     "astro-icon": "^1.1.5",
     "daisyui": "^5.8.3",
