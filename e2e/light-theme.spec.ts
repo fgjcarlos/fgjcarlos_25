@@ -82,23 +82,15 @@ test.describe("Light theme: technical daylight", () => {
   });
 
   test("draws no glow and no decorative blobs", async ({ page }) => {
-    // T3 (S4) quitó el chip del hero (y su punto `.cine-dot`): el glow que
-    // había que vigilar en claro era el de ese punto.
     const glows = await page.evaluate(() =>
-      [".cine-caso", ".cine-progress"].map(
+      ['.home-hero a[href="#proyectos"]', "#proyectos", ".map-lane"].map(
         (selector) =>
           getComputedStyle(document.querySelector(selector)!).boxShadow,
       ),
     );
-    expect(glows).toEqual(["none", "none"]);
+    expect(glows).toEqual(["none", "none", "none"]);
 
-    const blobs = await page
-      .locator(".cine-blob")
-      .evaluateAll(
-        (elements) =>
-          elements.filter((e) => e.getBoundingClientRect().width > 0).length,
-      );
-    expect(blobs).toBe(0);
+    await expect(page.locator(".cine-blob")).toHaveCount(0);
   });
 
   test("sets the page on warm paper, not white", async ({ page }) => {
@@ -110,17 +102,18 @@ test.describe("Light theme: technical daylight", () => {
   });
 });
 
-// T7 (S3): el usuario quitó las capturas (aportará las suyas). En oscuro los
-// paneles son texto: ni marcos vacíos ni imágenes que cargar.
-test("keeps the dark theme panels without project screenshots", async ({
+// T7 (S3): el usuario quitó las capturas (aportará las suyas). En oscuro el
+// detalle de un proyecto es texto: ni marcos vacíos ni imágenes que cargar.
+test("keeps the dark theme project panels without screenshots", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await page.goto("/");
 
-  await expect(page.locator("article.cine-project img")).toHaveCount(0);
-  await expect(page.locator(".cine-shot")).toHaveCount(0);
+  await expect(
+    page.locator('#map-detail [data-panel^="project-"] img'),
+  ).toHaveCount(0);
 });
 
 // S7: en oscuro el CTA de cada panel no lleva halo de color sin
@@ -130,7 +123,7 @@ test("keeps the dark CTA without a zero-offset halo", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await page.goto("/");
 
-  const cta = page.locator("a.cine-caso").first();
+  const cta = page.locator('.home-hero a[href="#proyectos"]');
   await expect(cta).toBeVisible();
 
   const shadow = await cta.evaluate(

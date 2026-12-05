@@ -1,0 +1,36 @@
+---
+const blocks = [
+  {
+    title: "De dónde vengo",
+    text: "Automatización industrial y robótica. Sé lo que es un tag, un ciclo de scan y por qué nadie toca la lógica de un PLC en producción.",
+  },
+  {
+    title: "Cómo trabajo",
+    text: "Software open source y local-first que envuelve lo que ya funciona (PLCs, Mosquitto, Node-RED) en vez de reemplazarlo. Binarios únicos, Docker y documentación.",
+  },
+  {
+    title: "Con quién encajo",
+    text: "Equipos de planta, integradores y empresas de software industrial que necesitan a alguien que hable con el de automatización y con el de frontend.",
+  },
+];
+---
+
+<section
+  id="sobre-mi"
+  class="scroll-mt-0 mt-7 border-[1.5px] border-ink bg-paper p-5 sm:p-8"
+>
+  <p class="mb-1.5 font-mono text-xs tracking-wider text-acc uppercase">
+    02 · Sobre mí
+  </p>
+  <h2 class="mb-6 font-display text-3xl leading-tight font-black tracking-tight">
+    Cómo llego a cada capa
+  </h2>
+  <div class="grid gap-6 md:grid-cols-3 md:gap-0">
+    {blocks.map((b) => (
+      <div class="md:border-l-[1.5px] md:border-ink md:px-6 md:first:border-l-0 md:first:pl-0">
+        <h3 class="mb-2 text-lg font-bold">{b.title}</h3>
+        <p class="text-[15px] text-mute">{b.text}</p>
+      </div>
+    ))}
+  </div>
+</section>

@@ -4,20 +4,11 @@ const HOME = "/";
 const DESKTOP = { width: 1440, height: 900 };
 const MOBILE = { width: 390, height: 844 };
 
-/** El orden de la casa: del proyecto más reciente al más antiguo. */
-const PANELS = [
-  { title: "Tessera — Dashboards para Node-RED", year: "2026" },
-  { title: "LGB — Logix Gateway Bridge", year: "2026" },
-  { title: "NRCC — Node-RED 5 Control Center", year: "2026" },
-  { title: "MCM — Mosquitto Control Manager", year: "2025" },
-];
+/** Proyectos en el mapa: primero los que cubren más capas, luego los más recientes. */
+const MAP_ROWS = ["LGB", "NRCC", "MCM", "Tessera"];
 
-/** Las tres áreas de trabajo, tal cual están en `src/config/focusAreas.ts`. */
-const FOCUS_AREAS = [
-  "Software industrial",
-  "Integración IT/OT",
-  "IoT, visión y edge",
-];
+/** Los tres bloques del panel «Sobre mí». */
+const ABOUT_BLOCKS = ["De dónde vengo", "Cómo trabajo", "Con quién encajo"];
 
 /**
  * Opens the home page in a deterministic state: reduced motion settles the
@@ -30,15 +21,21 @@ async function openHome(page: Page): Promise<void> {
   await page.waitForLoadState("networkidle");
 }
 
-/** Posición vertical de un elemento respecto al viewport. */
-async function topOf(page: Page, selector: string): Promise<number> {
-  return page
-    .locator(selector)
-    .evaluate((element) => Math.round(element.getBoundingClientRect().top));
+/** El borde superior de un elemento queda bajo la barra flotante. */
+async function clearsNav(page: Page, selector: string): Promise<boolean> {
+  return page.evaluate((target) => {
+    const element = document.querySelector(target);
+    const nav = document.querySelector("nav");
+    if (!element || !nav) return false;
+    const top = element.getBoundingClientRect().top;
+    return (
+      top >= nav.getBoundingClientRect().bottom - 1 && top < innerHeight / 2
+    );
+  }, selector);
 }
 
 test.describe("Home: panel Sobre mí", () => {
-  test("lands the nav Sobre mí on the about panel, with the bio and the three focus areas", async ({
+  test("lands the nav Sobre mí on the about panel, with its three blocks", async ({
     page,
   }) => {
     await page.setViewportSize(DESKTOP);
@@ -49,105 +46,68 @@ test.describe("Home: panel Sobre mí", () => {
       .getByRole("link", { name: "Sobre mí" })
       .click();
 
-    await expect
-      .poll(() => topOf(page, "#sobre-mi"), {
-        message: "el panel «Sobre mí» debe quedar en el borde superior",
-      })
-      .toBe(0);
-
     const panel = page.locator("#sobre-mi");
+    const heading = panel.getByRole("heading", { level: 2 });
 
     // Un encabezado visible: el panel se nombra, no se adivina.
-    await expect(
-      panel.getByRole("heading", { level: 2, name: "Sobre mí" }),
-    ).toBeVisible();
+    await expect(heading).toBeVisible();
+    await expect(panel).toContainText("Sobre mí");
 
-    // El posicionamiento viene de `profile.json`, palabra por palabra.
-    await expect(panel).toContainText(
-      "desarrollador software con base técnica en automatización industrial",
-    );
-
-    for (const area of FOCUS_AREAS) {
+    for (const block of ABOUT_BLOCKS) {
       await expect(
-        panel.getByRole("heading", { name: area }),
-        `área «${area}»`,
+        panel.getByRole("heading", { level: 3, name: block }),
+        `bloque «${block}»`,
       ).toBeVisible();
     }
 
-    // El panel no puede quedar tapado por la barra flotante.
+    // El encabezado no puede quedar tapado por la barra flotante.
     const nav = await page.locator("nav").boundingBox();
-    const heading = await panel
-      .getByRole("heading", { level: 2 })
-      .boundingBox();
-
-    expect(nav).not.toBeNull();
-    expect(heading).not.toBeNull();
-    expect(heading!.y).toBeGreaterThan(nav!.y + nav!.height);
+    await expect
+      .poll(async () => (await heading.boundingBox())?.y ?? -1)
+      .toBeGreaterThan(nav!.y + nav!.height);
   });
 
-  test("keeps the home free of the featured label and shows the year of every panel", async ({
+  test("keeps the home free of the featured label and orders the map rows", async ({
     page,
   }) => {
     await openHome(page);
 
     await expect(page.locator("body")).not.toContainText("destacado");
 
-    const articles = page.locator("#proyectos article");
-    await expect(articles).toHaveCount(PANELS.length);
+    const rows = page.locator("#proyectos .map-lane");
+    await expect(rows).toHaveCount(MAP_ROWS.length);
 
-    const rows = await articles.evaluateAll((elements) =>
-      elements.map((element) => ({
-        title: element.querySelector("h2")?.textContent?.trim() ?? "",
-        year: element.querySelector("time")?.textContent?.trim() ?? "",
-      })),
+    const names = await rows.evaluateAll((lanes) =>
+      lanes.map(
+        (lane) =>
+          lane.querySelector("span")?.firstChild?.textContent?.trim() ?? "",
+      ),
     );
-
-    expect(rows.map((row) => row.title)).toEqual(
-      PANELS.map((panel) => panel.title),
-    );
-    expect(rows.map((row) => row.year)).toEqual(
-      PANELS.map((panel) => panel.year),
-    );
-
-    for (const row of rows) {
-      expect(row.year, `año de ${row.title}`).toMatch(/^\d{4}$/);
-    }
+    expect(names).toEqual(MAP_ROWS);
   });
 
-  test("labels every project article with its own heading", async ({
+  test("names every map row and gives every project panel its own heading", async ({
     page,
   }) => {
     await openHome(page);
 
-    const articles = page.locator("#proyectos article");
-    const count = await articles.count();
+    for (const short of MAP_ROWS) {
+      const lane = page.locator("#proyectos .map-lane", { hasText: short });
+      await expect(lane, `fila de ${short}`).toHaveCount(1);
+      await expect(lane).toHaveAccessibleName(new RegExp(`^${short}: capas L`));
 
-    expect(count).toBe(PANELS.length);
-
-    for (const panel of PANELS) {
-      const article = articles.filter({
-        has: page.getByText(panel.title, { exact: true }),
-      });
-
-      await expect(article, `artículo de ${panel.title}`).toHaveCount(1);
-
-      const labelledBy = await article.getAttribute("aria-labelledby");
-      expect(labelledBy, `aria-labelledby de ${panel.title}`).toBeTruthy();
-
-      const heading = article.locator(`#${labelledBy}`);
-      await expect(heading, `título de ${panel.title}`).toHaveCount(1);
-      expect(await heading.evaluate((element) => element.tagName)).toBe("H2");
-
-      await expect(
-        article,
-        `nombre accesible de ${panel.title}`,
-      ).toHaveAccessibleName(panel.title);
+      await lane.click();
+      const panel = page.locator("#map-detail [data-panel]:visible");
+      await expect(panel).toHaveCount(1);
+      await expect(panel.getByRole("heading", { level: 3 })).toContainText(
+        short,
+      );
     }
   });
 });
 
 test.describe("Project detail: back to the project panel", () => {
-  test("lands the ← Proyectos link on the panel of the case you came from", async ({
+  test("lands the ← Proyectos link on the map row of the case you came from", async ({
     page,
   }) => {
     await page.setViewportSize(DESKTOP);
@@ -160,15 +120,16 @@ test.describe("Project detail: back to the project panel", () => {
 
     await page.waitForURL(/#proyecto-mcm$/);
 
-    await expect
-      .poll(() => topOf(page, "#proyecto-mcm"), {
-        message: "el panel del proyecto debe quedar en el borde superior",
-      })
-      .toBe(0);
-
-    await expect(page.locator("#proyecto-mcm h2")).toHaveText(
-      "MCM — Mosquitto Control Manager",
+    await expect.poll(() => clearsNav(page, "#proyecto-mcm")).toBe(true);
+    await expect(page.locator("#proyecto-mcm")).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
+    await expect(
+      page.locator("#map-detail").getByRole("heading", { level: 3 }).filter({
+        visible: true,
+      }),
+    ).toHaveText("MCM — Mosquitto Control Manager");
   });
 });
 

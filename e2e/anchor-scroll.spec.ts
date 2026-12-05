@@ -1,6 +1,34 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const anchorTargets = ["sobre-mi", "proyectos", "contacto"];
+
+/**
+ * Una sección "aterriza" bien cuando su borde superior queda justo bajo la
+ * barra flotante (`scroll-padding-top` más `scroll-margin-top`), o más abajo sólo
+ * si la página ya no puede bajar más.
+ */
+async function landsBelowNav(page: Page, id: string): Promise<boolean> {
+  return page.evaluate((target) => {
+    const element = document.getElementById(target);
+    const nav = document.querySelector("nav");
+    if (!element || !nav) return false;
+
+    const top = element.getBoundingClientRect().top;
+    // Sitio que el navegador reserva arriba al saltar al ancla.
+    const margin =
+      parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) +
+      parseFloat(getComputedStyle(element).scrollMarginTop);
+    const navBottom = nav.getBoundingClientRect().bottom;
+    const atEnd =
+      Math.ceil(window.scrollY + window.innerHeight) >=
+      document.documentElement.scrollHeight - 1;
+
+    return (
+      top >= navBottom - 1 &&
+      (Math.abs(top - margin) <= 1 || (atEnd && top > margin))
+    );
+  }, id);
+}
 
 test.describe("Anchor section navigation", () => {
   test("uses smooth scrolling and exposes every section anchor", async ({
@@ -25,24 +53,12 @@ test.describe("Anchor section navigation", () => {
 
     await nav.getByRole("link", { name: "Proyectos" }).click();
     await settle();
-    const projectsTop = await page
-      .locator("#proyectos")
-      .evaluate((element) => element.getBoundingClientRect().top);
-    expect(Math.round(projectsTop)).toBe(0);
+    await expect.poll(() => landsBelowNav(page, "proyectos")).toBe(true);
 
-    await page.evaluate(() => window.scrollTo(0, 3000));
+    await page.evaluate(() => window.scrollTo(0, 0));
     await nav.getByRole("link", { name: "Sobre mí" }).click();
     await settle();
-    // T4 (S5): "Sobre mí" ya no es el hero, es su propio panel en la pila.
-    await expect
-      .poll(() =>
-        page
-          .locator("#sobre-mi")
-          .evaluate((element) =>
-            Math.round(element.getBoundingClientRect().top),
-          ),
-      )
-      .toBe(0);
+    await expect.poll(() => landsBelowNav(page, "sobre-mi")).toBe(true);
 
     await nav.getByRole("link", { name: "Contacto" }).click();
     await settle();
@@ -89,15 +105,7 @@ test.describe("Anchor section navigation", () => {
       .getByRole("link", { name: "Proyectos" })
       .click();
     await page.waitForURL(/\/#proyectos$/);
-    await expect
-      .poll(() =>
-        page
-          .locator("#proyectos")
-          .evaluate((element) =>
-            Math.round(element.getBoundingClientRect().top),
-          ),
-      )
-      .toBe(0);
+    await expect.poll(() => landsBelowNav(page, "proyectos")).toBe(true);
 
     await page.goto("/projects/mcm");
     await page
@@ -105,15 +113,6 @@ test.describe("Anchor section navigation", () => {
       .getByRole("link", { name: "Sobre mí" })
       .click();
     await page.waitForURL(/\/#sobre-mi$/);
-    // T4 (S5): el ancla "Sobre mí" es el panel nuevo, no el hero.
-    await expect
-      .poll(() =>
-        page
-          .locator("#sobre-mi")
-          .evaluate((element) =>
-            Math.round(element.getBoundingClientRect().top),
-          ),
-      )
-      .toBe(0);
+    await expect.poll(() => landsBelowNav(page, "sobre-mi")).toBe(true);
   });
 });

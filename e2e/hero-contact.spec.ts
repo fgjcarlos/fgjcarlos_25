@@ -12,7 +12,8 @@ const config = (name: string) =>
     ),
   ) as Record<string, unknown>;
 
-const ROLE = config("profile").title as string;
+const ROLE = config("profile").role as string;
+const NAME = config("profile").name as string;
 const LINKS = config("links").links as { src: string; title: string }[];
 const MAIL = LINKS.find((link) => link.src.startsWith("mailto:"))!;
 const EMAIL = MAIL.src.replace("mailto:", "");
@@ -23,13 +24,6 @@ async function openHome(page: Page): Promise<void> {
   await page.goto(HOME);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForLoadState("networkidle");
-}
-
-/** Posición vertical de un elemento respecto al viewport. */
-async function topOf(page: Page, selector: string): Promise<number> {
-  return page
-    .locator(selector)
-    .evaluate((element) => Math.round(element.getBoundingClientRect().top));
 }
 
 /**
@@ -78,60 +72,48 @@ async function paint(
     );
 }
 
-test.describe("Hero: role, projects and email", () => {
-  test("offers the published projects and the email as the two hero actions", async ({
+test.describe("Hero: name, role and actions", () => {
+  test("offers the capability map and the contact as the two hero actions", async ({
     page,
   }) => {
     await openHome(page);
 
-    const published = await page.locator("#proyectos article").count();
-
-    const projects = page.locator('.cine-hero a[href="#proyectos"]');
-    await expect(projects).toHaveCount(1);
-    await expect(projects).toHaveText(
-      new RegExp(`ver los ${published} proyectos`),
-    );
-
-    const mail = page.locator(`.cine-hero a[href="mailto:${EMAIL}"]`);
-    await expect(mail).toHaveCount(1);
-    await expect(mail).toHaveText(EMAIL);
-    await expect(mail).toBeVisible();
+    const hero = page.locator(".home-hero");
+    await expect(hero.locator('a[href="#proyectos"]')).toHaveCount(1);
+    await expect(hero.locator('a[href="#contacto"]')).toHaveCount(1);
+    await expect(hero.locator('a[href="#proyectos"]')).toBeVisible();
   });
 
-  test("drops the eyebrow chip and keeps the role with the name", async ({
+  test("keeps the role before the heading that carries the name", async ({
     page,
   }) => {
     await openHome(page);
 
-    await expect(page.locator(".cine-badge")).toHaveCount(0);
+    const hero = page.locator(".home-hero");
+    await expect(hero.locator("h1")).toContainText(NAME);
+    await expect(hero.getByText(ROLE, { exact: true })).toHaveCount(1);
 
-    // T4 (S5): el id "sobre-mi" es ahora el panel nuevo; el hero se elige por
-    // su clase.
-    const role = page.locator(".cine-hero .cine-role");
-    await expect(role).toHaveText(ROLE);
-    // El rol acompaña al nombre: nunca queda por encima del titular.
-    await expect(page.locator(".cine-hero h1")).toHaveText("Carlos Fontán");
-
-    const roleAfterName = await page.evaluate(() => {
-      const name = document.querySelector(".cine-hero h1")!;
-      const role = document.querySelector(".cine-hero .cine-role")!;
-
+    const roleBeforeName = await page.evaluate((role) => {
+      const hero = document.querySelector(".home-hero")!;
+      const name = hero.querySelector("h1")!;
+      const label = Array.from(hero.querySelectorAll("p")).find(
+        (p) => p.textContent?.trim() === role,
+      )!;
       return Boolean(
-        name.compareDocumentPosition(role) & Node.DOCUMENT_POSITION_FOLLOWING,
+        label.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING,
       );
-    });
+    }, ROLE);
 
-    expect(roleAfterName).toBe(true);
+    expect(roleBeforeName).toBe(true);
   });
 
-  test("no longer claims visión artificial in the hero nor in the meta description", async ({
+  test("never claims visión artificial on the home nor in the meta description", async ({
     page,
   }) => {
     await openHome(page);
 
-    await expect(page.locator(".cine-hero")).not.toContainText(
-      "visión artificial",
-    );
+    await expect(page.locator("main")).not.toContainText(/visión artificial/i);
+    await expect(page.locator("main")).not.toContainText("OpenCV");
 
     const description = await page
       .locator('meta[name="description"]')
@@ -141,68 +123,65 @@ test.describe("Hero: role, projects and email", () => {
   });
 });
 
-test.describe("Hero and contact panel in both themes", () => {
+test.describe("Hero and contact in both themes", () => {
   for (const theme of ["light", "dark"] as const) {
-    test(`keeps the new hero actions and the contact email readable in the ${theme} theme`, async ({
+    test(`keeps the hero accents, actions and contact email readable in the ${theme} theme`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
       await openHome(page);
 
-      const paper = await paint(page, ".cine-hero", "background-color");
+      const paper = await paint(page, "body", "background-color");
 
-      for (const selector of [".cine-role", ".cine-action-mail"]) {
-        const color = await paint(page, selector, "color");
+      for (const selector of [
+        ".home-hero h1 span",
+        ".home-hero > div > p",
+        ".home-hero .bio-texto p",
+      ]) {
+        const color = await page
+          .locator(selector)
+          .first()
+          .evaluate((element) => getComputedStyle(element).color);
         expect(
           await contrast(page, color, paper),
           `contraste de ${selector}`,
         ).toBeGreaterThanOrEqual(4.5);
       }
 
-      const ctaColor = await paint(page, ".cine-action-primary", "color");
-      const ctaBackground = await paint(
-        page,
-        ".cine-action-primary",
-        "background-color",
-      );
+      const primary = '.home-hero a[href="#proyectos"]';
       expect(
-        await contrast(page, ctaColor, ctaBackground),
+        await contrast(
+          page,
+          await paint(page, primary, "color"),
+          await paint(page, primary, "background-color"),
+        ),
         "contraste de la acción principal",
       ).toBeGreaterThanOrEqual(4.5);
 
-      const mail = await paint(page, "#contacto .cine-mail", "color");
+      const mail = "#contacto .contact-mail";
       expect(
-        await contrast(page, mail, paper),
+        await contrast(
+          page,
+          await paint(page, mail, "color"),
+          await paint(page, mail, "background-color"),
+        ),
         "contraste del email de contacto",
       ).toBeGreaterThanOrEqual(4.5);
     });
   }
 });
 
-test.describe("Contact panel", () => {
-  test("exposes a heading for the contact panel", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+test.describe("Contact band", () => {
+  test("exposes a heading for the contact band", async ({ page }) => {
     await openHome(page);
 
-    // El panel se nombra con un encabezado: la navegación por encabezados
-    // lo encuentra aunque el título no se vea en pantalla.
-    const heading = page.locator("#contacto").getByRole("heading", {
-      level: 2,
-      name: "Contacto",
-    });
-    await expect(heading).toHaveCount(1);
-
-    // Oculto a la vista, pero presente en el árbol de accesibilidad.
-    const box = await heading.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.width).toBeLessThanOrEqual(2);
-    expect(box!.height).toBeLessThanOrEqual(2);
-
-    await expect(page.locator("#contacto")).toHaveAccessibleName("Contacto");
+    await expect(
+      page.locator("#contacto").getByRole("heading", { level: 2 }),
+    ).toBeVisible();
   });
 
-  test("lands the nav Contacto on the panel at the top of the viewport", async ({
+  test("lands the nav Contacto on the band with the email below the nav", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -213,37 +192,27 @@ test.describe("Contact panel", () => {
       .getByRole("link", { name: "Contacto" })
       .click();
 
-    await expect
-      .poll(() => topOf(page, "#contacto"), {
-        message: "el panel de contacto debe quedar en el borde superior",
-      })
-      .toBe(0);
-
     const mail = page.locator(`#contacto a[href="mailto:${EMAIL}"]`);
-    await expect(mail).toBeVisible();
+    await expect(mail).toBeInViewport();
 
-    // El panel no puede quedar tapado por la barra flotante.
     const nav = await page.locator("nav").boundingBox();
-    const mailBox = await mail.boundingBox();
-
-    expect(nav).not.toBeNull();
-    expect(mailBox).not.toBeNull();
-    expect(mailBox!.y).toBeGreaterThan(nav!.y + nav!.height);
+    await expect
+      .poll(async () => (await mail.boundingBox())?.y ?? -1)
+      .toBeGreaterThan(nav!.y + nav!.height);
   });
 
-  test("writes the email large and repeats the other contact links", async ({
+  test("writes the email and repeats the other contact links", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
     await openHome(page);
 
     const mail = page.locator(`#contacto a[href="mailto:${EMAIL}"]`);
-    await expect(mail).toHaveText(EMAIL);
+    await expect(mail).toContainText(EMAIL);
 
-    const fontSize = await mail.evaluate((element) =>
-      parseFloat(getComputedStyle(element).fontSize),
-    );
-    expect(fontSize).toBeGreaterThanOrEqual(24);
+    const fontSize = await mail
+      .getByText(EMAIL, { exact: false })
+      .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+    expect(fontSize).toBeGreaterThanOrEqual(18);
 
     for (const link of OTHER_LINKS) {
       await expect(
@@ -251,39 +220,6 @@ test.describe("Contact panel", () => {
         `contact link ${link.title}`,
       ).toHaveCount(1);
     }
-  });
-
-  test("joins the sticky stack of panels on desktop", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await openHome(page);
-
-    const panel = await page.locator("#contacto").evaluate((element) => {
-      const computed = getComputedStyle(element);
-
-      return {
-        position: computed.position,
-        height: element.getBoundingClientRect().height,
-      };
-    });
-
-    expect(panel.position).toBe("sticky");
-    expect(panel.height).toBe(900);
-  });
-
-  test("keeps the focused email visible inside the panel", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await openHome(page);
-
-    const mail = page.locator(`#contacto a[href="mailto:${EMAIL}"]`);
-    await mail.focus();
-
-    await expect.poll(() => topOf(page, "#contacto")).toBe(0);
-
-    const nav = await page.locator("nav").boundingBox();
-    const mailBox = await mail.boundingBox();
-
-    expect(mailBox).not.toBeNull();
-    expect(mailBox!.y).toBeGreaterThan(nav!.y + nav!.height);
   });
 
   test("does not overflow horizontally on a phone", async ({ page }) => {

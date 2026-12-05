@@ -1,8 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Tipografía (S6): la voz de display es una cara real y propia, el degradado
- * del apellido cubre la palabra (no el titular entero), la prosa del proyecto
+ * Tipografía (S6): la voz de display es una cara real y propia, la prosa del proyecto
  * tiene medida legible, el foco no se esconde bajo la barra flotante en
  * móvil, los encabezados respiran más arriba que abajo y los títulos con
  * guion no se parten por dentro.
@@ -20,35 +19,6 @@ async function openHome(page: Page): Promise<void> {
 }
 
 test.describe("Home: display voice", () => {
-  test("the surname gradient covers the word, not the whole heading", async ({
-    page,
-  }) => {
-    await page.setViewportSize(DESKTOP);
-    await openHome(page);
-
-    const measure = await page.evaluate(() => {
-      const heading = document.querySelector(".cine-hero h1")!;
-      const gradient = document.querySelector(".cine-grad")!;
-      const range = document.createRange();
-      range.selectNodeContents(gradient);
-
-      return {
-        headingWidth: heading.getBoundingClientRect().width,
-        boxWidth: gradient.getBoundingClientRect().width,
-        textWidth: range.getBoundingClientRect().width,
-        backgroundImage: getComputedStyle(gradient).backgroundImage,
-      };
-    });
-
-    // El degradado sigue siendo el mismo: tres paradas de la paleta.
-    expect(measure.backgroundImage).toContain("gradient");
-    expect(measure.backgroundImage).toContain("296");
-
-    // La caja del degradado es la de la palabra, no la del titular.
-    expect(measure.boxWidth).toBeLessThanOrEqual(measure.textWidth + 2);
-    expect(measure.boxWidth).toBeLessThan(measure.headingWidth * 0.7);
-  });
-
   test("the display voice is a self-hosted face, not the platform sans", async ({
     page,
   }) => {
@@ -56,8 +26,7 @@ test.describe("Home: display voice", () => {
     await openHome(page);
 
     const family = await page
-      .locator(".cine-disp")
-      .first()
+      .locator(".home-hero h1")
       .evaluate((element) => getComputedStyle(element).fontFamily);
 
     expect(family.split(",")[0].replace(/["']/g, "").trim()).toBe(DISPLAY_FACE);
@@ -83,7 +52,7 @@ test.describe("Home: display voice", () => {
     await page.setViewportSize(DESKTOP);
     await openHome(page);
 
-    const style = await page.locator(".cine-hero h1").evaluate((element) => {
+    const style = await page.locator(".home-hero h1").evaluate((element) => {
       const computed = getComputedStyle(element);
       return {
         weight: Number(computed.fontWeight),
@@ -127,20 +96,19 @@ test.describe("Home: focus and rhythm", () => {
     await page.setViewportSize(MOBILE);
     await openHome(page);
 
-    // Se alcanza el enlace del último panel con el teclado: el navegador lo
-    // trae a la vista y lo deja pegado al borde superior, donde lo tapa la
-    // barra flotante.
-    const last = page.locator("#proyectos article").last();
-    const previous = last.getByRole("link", { name: /ver caso completo/ });
-    const target = last.getByRole("link", { name: "código" });
+    // Se alcanza el último enlace del contacto con el teclado: el
+    // navegador lo trae a la vista y lo dejaría pegado al borde superior,
+    // donde lo tapa la barra flotante.
+    const links = page.locator("#contacto ul a");
+    const previous = links.nth(-2);
+    const target = links.last();
 
     await previous.focus();
     // El enlace queda asomando por encima del borde: el foco tiene que
     // despegarlo de la barra.
     await page.evaluate(() => {
-      const articles = document.querySelectorAll("#proyectos article");
-      const links = articles[articles.length - 1].querySelectorAll("a");
-      const link = links[links.length - 1];
+      const all = document.querySelectorAll("#contacto ul a");
+      const link = all[all.length - 1];
       const top = link.getBoundingClientRect().top + window.scrollY;
       window.scrollTo(0, top + 4);
     });
@@ -158,22 +126,23 @@ test.describe("Home: focus and rhythm", () => {
   });
 
   for (const viewport of [DESKTOP, MOBILE]) {
-    test(`gives the project heading more room above than below (${viewport.width}px)`, async ({
+    test(`gives the map detail heading more room above than below (${viewport.width}px)`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
       await openHome(page);
 
       const spaces = await page.evaluate(() => {
-        const article = document.querySelector("#proyectos article")!;
-        const heading = article.querySelector("h2")!;
-        const previous = heading.previousElementSibling!;
+        const panel = document.querySelector(
+          "#map-detail [data-panel]:not([hidden])",
+        )!;
+        const heading = panel.querySelector("h3")!;
         const next = heading.nextElementSibling!;
 
         return {
           above:
             heading.getBoundingClientRect().top -
-            previous.getBoundingClientRect().bottom,
+            panel.getBoundingClientRect().top,
           below:
             next.getBoundingClientRect().top -
             heading.getBoundingClientRect().bottom,
@@ -215,11 +184,12 @@ test.describe("Home: titles with hyphens", () => {
   }) => {
     await page.setViewportSize(MOBILE);
     await openHome(page);
+    await page.locator("#proyecto-nrcc").click();
 
     const lines = await page.evaluate(() => {
-      const heading = Array.from(
-        document.querySelectorAll("#proyectos article h2"),
-      ).find((element) => element.textContent?.includes("Node"))!;
+      const heading = document.querySelector(
+        '#map-detail [data-panel="project-nrcc"] h3',
+      )!;
 
       const text = heading.textContent ?? "";
       const match = /Node[-‐‑‒–—]RED/.exec(text);

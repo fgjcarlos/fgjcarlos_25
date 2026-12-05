@@ -1,0 +1,48 @@
+---
+import { Icon } from "astro-icon/components";
+import Links from "@config/links.json";
+import type { LinksConfig } from "../types/config";
+
+const links = (Links as LinksConfig).links;
+const mail = links.find((l) => l.src.startsWith("mailto:"));
+const social = links.filter((l) => l.src.startsWith("http"));
+---
+
+<section
+  id="contacto"
+  class="scroll-mt-0 mt-7 flex flex-wrap items-center justify-between gap-6 bg-ink px-5 py-10 text-paper sm:px-8"
+>
+  <div>
+    <h2 class="font-display text-[clamp(1.5rem,3vw,2.25rem)] font-black tracking-tight">
+      ¿Dibujamos el plano de tu instalación?
+    </h2>
+    <ul class="mt-3 flex gap-2">
+      {social.map((link) => (
+        <li>
+          <a
+            href={link.src}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-11 min-w-11 items-center gap-1.5 font-mono text-sm text-paper/80 underline underline-offset-2 hover:text-paper"
+            title={link.description}
+          >
+            <Icon name={link.icon} class="size-4" aria-hidden="true" />
+            {link.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  {mail && (
+    <a
+      href={mail.src}
+      class="contact-mail inline-flex min-h-11 max-w-full flex-col bg-paper px-5 py-3 text-ink transition-colors hover:bg-acc-soft"
+      title={mail.description}
+    >
+      <span class="text-xs text-mute">Escríbeme</span>
+      <span class="text-lg font-bold break-all sm:text-xl">
+        {mail.src.replace("mailto:", "")} →
+      </span>
+    </a>
+  )}
+</section>

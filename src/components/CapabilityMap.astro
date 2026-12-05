@@ -1,0 +1,293 @@
+---
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { LAYERS } from "@config/layers";
+
+// Captura de la UI de cada proyecto: la aporta el usuario. Para que el panel
+// de un proyecto muestre una imagen, deja el archivo en `src/assets/projects/`
+// con el nombre `<slug>-ui.webp` (16:10, ~1600 px de ancho máximo). Sin
+// archivo, el panel es solo texto.
+const shotModules = import.meta.glob<ImageMetadata>(
+  "../assets/projects/*-ui.{webp,png,jpg,jpeg,avif}",
+  { eager: true, import: "default" },
+);
+const shotsBySlug: Record<string, ImageMetadata> = {};
+for (const [path, shot] of Object.entries(shotModules)) {
+  const file = path.split("/").pop() ?? "";
+  shotsBySlug[file.replace(/-ui\.[^.]+$/, "")] = shot;
+}
+
+const projects = (await getCollection("projects", ({ data }) => !data.draft))
+  .map((p) => {
+    const [short, ...rest] = p.data.title.split(" — ");
+    const cover = LAYERS.map((l) => p.data.layers.includes(l.id));
+    return { ...p, short, long: rest.join(" — "), cover };
+  })
+  // Broadest projects first, then the most recent.
+  .sort(
+    (a, b) =>
+      b.data.layers.length - a.data.layers.length ||
+      b.data.publishDate.getTime() - a.data.publishDate.getTime(),
+  );
+
+const projectsIn = (layerId: string) =>
+  projects.filter((p) => p.data.layers.includes(layerId as never));
+
+// A bar segment is rounded where a run of covered layers starts or ends.
+const segment = (cover: boolean[], i: number) => ({
+  on: cover[i],
+  start: cover[i] && !cover[i - 1],
+  end: cover[i] && !cover[i + 1],
+});
+---
+
+<section
+  id="proyectos"
+  class="scroll-mt-0 border-[1.5px] border-ink bg-paper p-4 sm:p-8"
+  data-capability-map
+>
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-5">
+    <div>
+      <p class="mb-1.5 font-mono text-xs tracking-wider text-acc uppercase">
+        01 · Mapa de capacidades
+      </p>
+      <h2 class="font-display text-3xl leading-tight font-black tracking-tight">
+        Toda la arquitectura, y dónde la he construido
+      </h2>
+    </div>
+    <p class="max-w-md text-[15px] text-mute">
+      Columnas: las capas de una instalación, del PLC a la pantalla. Filas: mis
+      proyectos. Pulsa una capa o un proyecto.
+    </p>
+  </div>
+
+  <p
+    class="mb-3 font-mono text-[11px] leading-relaxed text-mute md:hidden"
+    aria-hidden="true"
+  >
+    {LAYERS.map((l, i) => `L${i + 1} ${l.name}`).join(" · ")}
+  </p>
+  <div class="overflow-x-auto">
+    <div
+      class="grid grid-cols-[72px_repeat(5,minmax(0,1fr))] md:grid-cols-[170px_repeat(5,minmax(0,1fr))]"
+      role="group"
+      aria-label="Capas y proyectos"
+    >
+      <div class="self-end pb-4 font-mono text-[10px] text-mute md:text-[11px]">
+        PROYECTO ↓ / CAPA →
+      </div>
+      {LAYERS.map((layer, i) => (
+        <button
+          type="button"
+          class="map-col relative mx-0.5 mb-2.5 cursor-pointer border-[1.5px] border-ink bg-paper px-1 py-2 text-center md:mx-1 md:px-3 md:py-3.5 md:text-left transition-colors hover:bg-acc-soft aria-pressed:bg-ink aria-pressed:text-paper"
+          data-target={`layer-${i}`}
+          data-col={i}
+          aria-pressed={i === 0 ? "true" : "false"}
+          aria-controls="map-detail"
+        >
+          <span class="block font-mono text-sm font-medium md:text-[11px] md:font-normal md:opacity-75">
+            L{i + 1}
+          </span>
+          <b class="sr-only block text-[15px] md:not-sr-only">{layer.name}</b>
+          <small class="hidden text-xs leading-snug opacity-80 md:block">
+            {layer.summary}
+          </small>
+        </button>
+      ))}
+
+      {projects.map((p) => (
+        <button
+          type="button"
+          class="map-lane group col-span-full scroll-mt-0 grid cursor-pointer grid-cols-subgrid border-t border-dashed border-line text-left"
+          id={`proyecto-${p.id}`}
+          data-target={`project-${p.id}`}
+          aria-pressed="false"
+          aria-controls="map-detail"
+          aria-label={`${p.short}: capas ${p.cover
+            .map((c, i) => (c ? `L${i + 1}` : ""))
+            .filter(Boolean)
+            .join(", ")}`}
+        >
+          <span class="flex flex-col justify-center py-3 pr-2 font-bold group-aria-pressed:text-sel-ink md:pr-3">
+            {p.short}
+            <small class="font-mono text-[11px] font-normal text-mute">
+              {p.data.status}
+            </small>
+          </span>
+          {p.cover.map((_, i) => {
+            const s = segment(p.cover, i);
+            return (
+              <span class="map-cell flex items-center py-3" data-col={i}>
+                <i
+                  class:list={[
+                    "block h-[22px] w-full transition-colors",
+                    s.on &&
+                      "bg-acc group-hover:bg-sel group-aria-pressed:bg-sel",
+                    s.start && "ml-1 rounded-l-full",
+                    s.end && "mr-1 rounded-r-full",
+                  ]}
+                />
+              </span>
+            );
+          })}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div
+    id="map-detail"
+    class="mt-6 min-h-[300px] border-t-[1.5px] border-ink pt-6"
+    aria-live="polite"
+  >
+    {LAYERS.map((layer, i) => (
+      <div
+        data-panel={`layer-${i}`}
+        hidden={i !== 0}
+        class="grid gap-9 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]"
+      >
+        <div>
+          <p class="font-mono text-xs tracking-wider text-acc uppercase">
+            Capa L{i + 1}
+          </p>
+          <h3 class="mt-1 mb-2 font-display text-2xl font-black tracking-tight">
+            {layer.name}
+          </h3>
+          <p class="text-mute">{layer.description}</p>
+          <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Tecnologías">
+            {layer.tech.map((t) => (
+              <li class="bg-acc-soft px-2.5 py-0.5 font-mono text-xs text-acc">
+                {t}
+              </li>
+            ))}
+          </ul>
+          <div class="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-mute">
+            <span>Proyectos:</span>
+            <ul class="contents">
+              {projectsIn(layer.id).map((p) => (
+                <li>
+                  <a
+                    href={`/projects/${p.id}`}
+                    class="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-acc underline underline-offset-2"
+                  >
+                    {p.short}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <ul class="grid gap-2.5 sm:grid-cols-2">
+          {layer.capabilities.map((c) => (
+            <li class="border border-line p-3.5">
+              <b class="block text-[15px]">{c.title}</b>
+              <span class="text-sm text-mute">{c.detail}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    {projects.map((p) => (
+      <div
+        data-panel={`project-${p.id}`}
+        hidden
+        class:list={[
+          "grid gap-9",
+          shotsBySlug[p.id]
+            ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]"
+            : "max-w-2xl",
+        ]}
+      >
+        <div>
+          <p class="font-mono text-xs tracking-wider text-acc uppercase">
+            Proyecto · {p.data.status}
+          </p>
+          <h3 class="mt-1 mb-2 font-display text-2xl font-black tracking-tight">
+            {/* Los tokens con guion ("Node-RED") no se parten por dentro. */}
+            {p.data.title
+              .split(/(\s+)/)
+              .map((part) =>
+                part.includes("-") ? (
+                  <span class="whitespace-nowrap">{part}</span>
+                ) : (
+                  part
+                ),
+              )}
+          </h3>
+          <p class="text-mute">{p.data.description}</p>
+          <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Tecnologías">
+            {p.data.tags.map((t) => (
+              <li class="bg-acc-soft px-2.5 py-0.5 font-mono text-xs text-acc">
+                {t}
+              </li>
+            ))}
+          </ul>
+          <p class="mt-4 text-sm text-mute">
+            Cubre:{" "}
+            {LAYERS.filter((_, i) => p.cover[i])
+              .map((l) => l.name)
+              .join(" · ")}
+          </p>
+          <a
+            href={`/projects/${p.id}`}
+            class="mt-2 inline-flex min-h-11 items-center font-bold text-acc underline underline-offset-2"
+          >
+            Ver proyecto →
+          </a>
+        </div>
+        {shotsBySlug[p.id] && (
+          <Image
+            src={shotsBySlug[p.id]}
+            alt={`Captura de ${p.short}`}
+            widths={[480, 800]}
+            sizes="(min-width: 768px) 560px, 90vw"
+            class="aspect-video w-full border border-line object-cover object-top"
+            loading="lazy"
+          />
+        )}
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const initCapabilityMap = () => {
+    const map = document.querySelector<HTMLElement>("[data-capability-map]");
+    if (!map || map.dataset.ready) return;
+    map.dataset.ready = "true";
+
+    const triggers = map.querySelectorAll<HTMLButtonElement>("[data-target]");
+    const panels = map.querySelectorAll<HTMLElement>("[data-panel]");
+    const cells = map.querySelectorAll<HTMLElement>(".map-cell");
+
+    const select = (trigger: HTMLButtonElement) => {
+      const target = trigger.dataset.target;
+      triggers.forEach((t) =>
+        t.setAttribute("aria-pressed", String(t === trigger)),
+      );
+      panels.forEach((p) => (p.hidden = p.dataset.panel !== target));
+      const col = trigger.dataset.col;
+      cells.forEach((c) =>
+        c.classList.toggle(
+          "bg-sheet",
+          col !== undefined && c.dataset.col === col,
+        ),
+      );
+    };
+
+    triggers.forEach((t) => t.addEventListener("click", () => select(t)));
+
+    // «← Proyectos» en la página de un caso vuelve a `/#proyecto-<slug>`:
+    // ese proyecto llega seleccionado.
+    const fromHash = location.hash
+      ? map.querySelector<HTMLButtonElement>(
+          `[data-target][id="${CSS.escape(location.hash.slice(1))}"]`,
+        )
+      : null;
+    select(fromHash ?? triggers[0]);
+  };
+
+  initCapabilityMap();
+  document.addEventListener("astro:page-load", initCapabilityMap);
+</script>
