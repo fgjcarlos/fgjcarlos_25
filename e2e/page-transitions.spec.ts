@@ -48,19 +48,26 @@ test.describe("Page transitions", () => {
 
     // Se navega con un scroll suave en vuelo, que es lo que arrastraba el
     // scroll de la página siguiente; se lanza aquí para no depender de cómo
-    // scrollea el foco.
-    await page.evaluate(() =>
-      window.scrollTo({ top: window.scrollY + 2000, behavior: "smooth" }),
-    );
-    await expect
-      .poll(async () => {
-        const before = await page.evaluate(() => window.scrollY);
-        await page.waitForTimeout(60);
-        return (await page.evaluate(() => window.scrollY)) > before;
-      })
-      .toBe(true);
+    // scrollea el foco. Todo ocurre dentro de la página: desde Playwright 1.65
+    // el scroll suave ya ha terminado cuando vuelve la siguiente llamada
+    // `evaluate`, así que no se puede observar en vuelo desde fuera.
+    const inFlight = await page.evaluate(async () => {
+      const focused = document.activeElement;
+      if (!(focused instanceof HTMLAnchorElement)) return false;
 
-    await page.keyboard.press("Enter");
+      const start = window.scrollY;
+      window.scrollTo({ top: start + 2000, behavior: "smooth" });
+      for (let frame = 0; frame < 60 && window.scrollY === start; frame++) {
+        await new Promise(requestAnimationFrame);
+      }
+      const moving = window.scrollY > start;
+
+      // Enter sobre un enlace enfocado dispara su click.
+      focused.click();
+      return moving;
+    });
+    expect(inFlight).toBe(true);
+
     await page.waitForURL(/\/projects\//);
 
     // El scroll residual aparece tras el swap: se asienta y se mide.
