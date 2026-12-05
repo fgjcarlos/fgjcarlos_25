@@ -123,7 +123,7 @@ test.describe("Home: heading structure and contrast", () => {
 
         const headings = page.locator("h1");
         await expect(headings).toHaveCount(1);
-        await expect(headings).toHaveText(PROFILE_NAME);
+        await expect(headings).toContainText(PROFILE_NAME);
 
         const brand = page
           .getByRole("navigation")

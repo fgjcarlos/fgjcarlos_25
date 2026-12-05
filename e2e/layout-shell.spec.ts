@@ -40,24 +40,28 @@ test.describe("Full-width shell", () => {
     }
   });
 
-  test("starts the home hero at the top of the viewport under the floating nav", async ({
+  test("starts the home sheet at the top under the floating nav, with the hero clear of it", async ({
     page,
   }) => {
     await page.goto("/");
 
-    const hero = await page.locator("section.cine-hero").boundingBox();
+    const sheet = await page.locator("[data-home]").boundingBox();
+    const hero = await page.locator(".home-hero").boundingBox();
+    const heading = await page.locator(".home-hero h1").boundingBox();
     const nav = await page.locator("nav").boundingBox();
 
-    expect(hero, "hero panel").not.toBeNull();
+    expect(sheet, "home sheet").not.toBeNull();
+    expect(hero, "hero").not.toBeNull();
+    expect(heading, "hero heading").not.toBeNull();
     expect(nav, "nav").not.toBeNull();
 
-    // El hero es la primera pantalla: empieza en y=0 y ocupa la ventana.
-    expect(hero!.y).toBe(0);
-    expect(hero!.height).toBe(VIEWPORT.height);
+    // La retícula empieza arriba del todo y la barra flota encima de ella.
+    expect(sheet!.y).toBe(0);
+    expect(nav!.y).toBeLessThan(sheet!.y + sheet!.height);
 
-    // La barra flota sobre el hero en lugar de empujarlo hacia abajo.
-    expect(nav!.y).toBeLessThan(hero!.y + hero!.height);
-    expect(nav!.y + nav!.height).toBeGreaterThan(hero!.y);
+    // El contenido del hero no queda bajo la barra flotante.
+    expect(hero!.y).toBeGreaterThanOrEqual(nav!.y + nav!.height);
+    expect(heading!.y).toBeLessThan(VIEWPORT.height / 2);
   });
 
   test("runs the project detail full width with its content below the nav", async ({

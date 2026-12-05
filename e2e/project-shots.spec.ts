@@ -37,39 +37,23 @@ async function settle(page: Page): Promise<void> {
 }
 
 test.describe("Home: paneles de proyecto sin capturas", () => {
-  test("sin capturas, ningún panel pinta marco ni imagen", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await openHome(page);
-
-    const panels = page.locator("article.cine-project");
-    await expect(panels).toHaveCount(4);
-
-    // El usuario retiró las capturas: los paneles son texto hasta que
-    // aporte las suyas en `src/assets/projects/<slug>-ui.*`.
-    await expect(page.locator(".cine-shot")).toHaveCount(0);
-    await expect(page.locator("article.cine-project img")).toHaveCount(0);
-  });
-
-  test("la columna de texto no se mueve al faltar la captura", async ({
+  test("sin capturas propias, ningún panel de proyecto pinta imagen", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openHome(page);
 
-    const panel = page.locator("article.cine-project").first();
-    await panel.scrollIntoViewIfNeeded();
+    const lanes = page.locator("#proyectos .map-lane");
+    await expect(lanes).toHaveCount(4);
 
-    const panelBox = (await panel.boundingBox())!;
-    const copyBox = (await panel.locator(".cine-copy").boundingBox())!;
-    const titleBox = (await panel.locator("h2").boundingBox())!;
-
-    // El titular sigue pegado al padding del panel (7vw), igual que cuando
-    // había captura: la columna de texto no cambia de ancho ni de posición.
-    expect(Math.abs(titleBox.x - copyBox.x)).toBeLessThanOrEqual(1);
-    expect(
-      Math.abs(titleBox.x - (panelBox.x + 1440 * 0.07)),
-      "el h2 no se desplaza",
-    ).toBeLessThanOrEqual(2);
+    for (let index = 0; index < 4; index++) {
+      await lanes.nth(index).click();
+      const panel = page.locator(
+        '#map-detail [data-panel^="project-"]:visible',
+      );
+      await expect(panel).toHaveCount(1);
+      await expect(panel.locator("img")).toHaveCount(0);
+    }
   });
 
   test("no desborda en horizontal a 1440 ni a 390", async ({ page }) => {
@@ -90,9 +74,7 @@ test.describe("Home: paneles de proyecto sin capturas", () => {
     }
   });
 
-  test("no queda ninguna decoración de blobs en los paneles", async ({
-    page,
-  }) => {
+  test("no queda ninguna decoración de blobs", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openHome(page);
 

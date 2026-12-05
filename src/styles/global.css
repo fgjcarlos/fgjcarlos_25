@@ -110,6 +110,7 @@
 
 @theme {
   --font-display: "Archivo", "Archivo Fallback", sans-serif;
+  --font-mono: "LXGW WenKai Mono TC", ui-monospace, monospace;
 }
 
 html {
@@ -351,21 +352,45 @@ html.js .card-reveal.is-visible {
   --fx-ink-accent: var(--color-accent);
 }
 
-@keyframes fx-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+/* --- Mapa de capas (home) -------------------------------------------------
+   Nombres de plano para la home: tinta, papel, líneas y un acento legible,
+   tomados de los tokens de cada tema. La selección de un proyecto usa el
+   ámbar de los badges `alpha`. */
+:root {
+  --map-acc-soft: color-mix(
+    in oklch,
+    var(--color-accent) 20%,
+    var(--color-base-100)
+  );
+  --map-sel: var(--color-warning);
+  --map-sel-ink: var(--color-warning-content);
+  --map-grid: color-mix(in oklch, var(--color-base-300) 55%, transparent);
 }
 
-/* Reveal: igual que el patrón `card-reveal`, sólo se oculta si hay JS. */
-html.js [data-fx-reveal] {
-  opacity: 0;
+[data-theme="dark"] {
+  --map-acc-soft: color-mix(
+    in oklch,
+    var(--color-accent) 16%,
+    var(--color-base-100)
+  );
 }
 
-html.js [data-fx-reveal].is-visible {
-  animation: fx-fade 0.6s ease-out forwards;
-  animation-delay: var(--reveal-delay, 0ms);
+@theme inline {
+  --color-ink: var(--color-base-content);
+  --color-mute: var(--color-neutral);
+  --color-line: var(--color-base-300);
+  --color-paper: var(--color-base-100);
+  --color-sheet: var(--color-base-200);
+  --color-acc: var(--fx-ink-accent);
+  --color-acc-soft: var(--map-acc-soft);
+  --color-sel: var(--map-sel);
+  --color-sel-ink: var(--map-sel-ink);
+}
+
+/* Retícula de plano detrás de la home. */
+.map-sheet {
+  background-image:
+    linear-gradient(var(--map-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--map-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
 }

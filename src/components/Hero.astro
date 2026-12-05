@@ -1,0 +1,85 @@
+---
+import { Image } from "astro:assets";
+import PhotoProfile from "../assets/photo.webp";
+import Profile from "@config/profile.json";
+import type { BioSegment, ProfileConfig } from "../types/config";
+
+const profile = Profile as ProfileConfig;
+
+// A segment flagged with `paragraphBreakBefore` starts a new paragraph.
+const bioParagraphs: BioSegment[][] = [];
+for (const segment of profile.bio) {
+  if (segment.paragraphBreakBefore || bioParagraphs.length === 0) {
+    bioParagraphs.push([segment]);
+  } else {
+    bioParagraphs[bioParagraphs.length - 1].push(segment);
+  }
+}
+---
+
+<section
+  aria-label="Presentación"
+  class="home-hero grid items-end gap-10 pt-4 pb-14 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] md:pb-18"
+>
+  <div>
+    <p class="mb-3 font-mono text-xs tracking-wider text-acc uppercase">
+      {profile.role}
+    </p>
+    <h1 class="font-display text-[clamp(2.5rem,5.4vw,4.5rem)] leading-none font-black tracking-[-0.03em] text-balance">
+      Hola, soy {profile.name}. <span class="text-acc">{profile.headline}</span>
+    </h1>
+    <div class="bio-texto mt-6 max-w-2xl space-y-3 text-lg text-mute">
+      {bioParagraphs.map((paragraph) => (
+        <p>
+          {paragraph.map((segment) =>
+            segment.emphasis ? (
+              <strong class="font-semibold text-ink" set:text={segment.text} />
+            ) : (
+              segment.text
+            ),
+          )}
+        </p>
+      ))}
+    </div>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href="#proyectos"
+        class="bg-ink px-5 py-3 font-bold text-paper transition-colors hover:bg-acc"
+      >
+        Ver qué hago ↓
+      </a>
+      <a
+        href="#contacto"
+        class="border-[1.5px] border-ink bg-paper px-5 py-3 font-bold transition-colors hover:bg-acc-soft"
+      >
+        Contacto
+      </a>
+    </div>
+  </div>
+
+  <figure class="max-w-sm border-[1.5px] border-ink bg-paper md:max-w-none">
+    <Image
+      src={PhotoProfile}
+      alt={profile.photoAlt}
+      widths={[360, 494]}
+      sizes="(min-width: 768px) 420px, 90vw"
+      class="aspect-[4/3.4] w-full border-b-[1.5px] border-ink object-cover object-[center_30%]"
+      loading="eager"
+    />
+    <table class="w-full font-mono text-xs">
+      <tbody>
+        {profile.facts.map((fact) => (
+          <tr class="border-t border-line first:border-t-0">
+            <th
+              scope="row"
+              class="w-28 border-r border-line px-3 py-2 text-left font-normal text-mute uppercase"
+            >
+              {fact.label}
+            </th>
+            <td class="px-3 py-2">{fact.value}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </figure>
+</section>

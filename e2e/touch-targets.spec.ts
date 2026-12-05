@@ -23,13 +23,15 @@ async function hitArea(locator: import("@playwright/test").Locator) {
 }
 
 test.describe("Touch targets", () => {
-  test("los enlaces secundarios del panel miden 44px de alto", async ({
+  test("los enlaces secundarios del mapa y del contacto miden 44px de alto", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openHome(page);
 
-    const links = page.locator("#proyectos article .cine-links a");
+    const links = page.locator(
+      "#map-detail [data-panel]:not([hidden]) a, #contacto ul a",
+    );
     const count = await links.count();
     expect(count).toBeGreaterThan(0);
 
@@ -47,32 +49,29 @@ test.describe("Touch targets", () => {
     }
   });
 
-  test("hay 8px entre los enlaces vecinos de un panel", async ({ page }) => {
+  test("hay 8px entre los enlaces vecinos del contacto", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openHome(page);
 
-    const gaps = await page
-      .locator("#proyectos article")
-      .first()
-      .evaluate((article) => {
-        const links = Array.from(
-          article.querySelectorAll<HTMLElement>(".cine-links a"),
-        ).map((link) => link.getBoundingClientRect());
+    const gaps = await page.locator("#contacto").evaluate((article) => {
+      const links = Array.from(
+        article.querySelectorAll<HTMLElement>("ul a"),
+      ).map((link) => link.getBoundingClientRect());
 
-        const spaces: number[] = [];
-        for (let index = 1; index < links.length; index++) {
-          const previous = links[index - 1];
-          const next = links[index];
-          // Si comparten línea, el hueco es horizontal; si el grupo se parte
-          // en dos filas, es vertical.
-          const sameLine =
-            previous.bottom > next.top && next.bottom > previous.top;
-          spaces.push(
-            sameLine ? next.left - previous.right : next.top - previous.bottom,
-          );
-        }
-        return spaces;
-      });
+      const spaces: number[] = [];
+      for (let index = 1; index < links.length; index++) {
+        const previous = links[index - 1];
+        const next = links[index];
+        // Si comparten línea, el hueco es horizontal; si el grupo se parte
+        // en dos filas, es vertical.
+        const sameLine =
+          previous.bottom > next.top && next.bottom > previous.top;
+        spaces.push(
+          sameLine ? next.left - previous.right : next.top - previous.bottom,
+        );
+      }
+      return spaces;
+    });
 
     expect(gaps.length).toBeGreaterThan(0);
     for (const gap of gaps) {

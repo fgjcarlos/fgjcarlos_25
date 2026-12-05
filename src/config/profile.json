@@ -2,28 +2,29 @@
   "name": "Carlos Fontán",
   "brand": "FGJCARLOS",
   "title": "Desarrollador Software IT/OT · IoT Industrial · Automatización",
+  "role": "Desarrollador software IT/OT",
+  "headline": "Conecto máquinas con personas.",
   "photoAlt": "Foto de Carlos Fontán",
   "bio": [
-    { "text": "Soy Carlos Fontán, " },
     {
-      "text": "desarrollador software con base técnica en automatización industrial, robótica e integración IT/OT",
-      "emphasis": true
+      "text": "Vengo de la automatización industrial y la robótica. Hoy escribo el software que conecta esas máquinas con las personas que las operan."
     },
-    { "text": ". " },
     {
-      "text": "Trabajo construyendo soluciones que conectan sistemas físicos con aplicaciones web: ",
+      "text": "Entiendo la máquina, el proceso y los sensores, y también la arquitectura que los conecta: ",
       "paragraphBreakBefore": true
     },
     {
-      "text": "control industrial, IoT, datos en tiempo real",
+      "text": "gateways, mensajería, APIs y pantallas de operación",
       "emphasis": true
     },
-    { "text": ", visión artificial, APIs, dashboards y despliegues con " },
+    { "text": ", desplegado con " },
     { "text": "Docker", "emphasis": true },
-    { "text": " en entornos de campo. " },
-    {
-      "text": "Mi perfil combina experiencia industrial real con desarrollo fullstack moderno, para entender tanto la máquina, el proceso y los sensores como la arquitectura software que los conecta.",
-      "paragraphBreakBefore": true
-    }
+    { "text": " en entornos de campo." }
+  ],
+  "facts": [
+    { "label": "Nombre", "value": "Carlos Fontán" },
+    { "label": "Disciplina", "value": "Software IT/OT" },
+    { "label": "Origen", "value": "Automatización y robótica" },
+    { "label": "Alcance", "value": "L1 campo → L5 interfaz" }
   ]
 }
