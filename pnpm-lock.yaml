@@ -22,8 +22,8 @@ importers:
         specifier: ^3.7.6
         version: 3.7.6
       '@fontsource/lxgw-wenkai-mono-tc':
-        specifier: ^5.2.7
-        version: 5.2.7
+        specifier: ^5.3.1
+        version: 5.3.1
       '@iconify-json/arcticons':
         specifier: ^1.2.62
         version: 1.2.62
@@ -416,8 +416,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@fontsource/lxgw-wenkai-mono-tc@5.2.7':
-    resolution: {integrity: sha512-g1jgrQ8HECeNKDLU+isbhQzJ8h4bQjFyEj7mUdglrwyC/qZ2DROs8cK5cjjSnhy15zqnKeu2FkQsrnm6r2jHJA==}
+  '@fontsource/lxgw-wenkai-mono-tc@5.3.1':
+    resolution: {integrity: sha512-T6xpQVO1Opvd0Lhee9CvrOw5HlkTdrUB1KBfuWWPZtBSPND9orLmpKLGPCoVWb+/SpfNLYF2/gzEOgFMcy6CGw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3201,7 +3201,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@fontsource/lxgw-wenkai-mono-tc@5.2.7': {}
+  '@fontsource/lxgw-wenkai-mono-tc@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
